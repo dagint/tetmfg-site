@@ -2,10 +2,31 @@
 # https://developers.cloudflare.com/pages/configuration/headers/
 
 # Default: all pages
+#
+# HSTS: one year, no includeSubDomains/preload. www and mail are also on Cloudflare, but not
+# every tetmfg.com name is confirmed HTTPS-only, and preload is hard to undo.
+#
+# CSP ships as Report-Only first (decloak 2026-12-29: no CSP). It lists what the built pages load:
+# - scripts: same-origin, plus inline. Astro emits inline module and JSON-LD scripts, and
+#   Cloudflare injects an inline bot-detection script that loads /cdn-cgi/challenge-platform
+#   (its content varies per request, so no hash can cover it).
+# - styles: same-origin and inline (Astro inlines the page CSS).
+# - fonts and images: same-origin; data: for any inlined image.
+# - frames: the Google Maps embed on /contact.
+# - Cloudflare Web Analytics, when CLOUDFLARE_ANALYTICS_TOKEN is set at build time (BaseLayout):
+#   its beacon script and the endpoint it reports to.
+# Watch the browser console for "[Report Only]" violations for a week or two, then rename the
+# header to Content-Security-Policy to enforce it.
+#
+# Access-Control-Allow-Origin: Cloudflare Pages adds "*" by default; nothing here is fetched
+# cross-origin (fonts and images are same-origin), so the "!" line removes it.
 /*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.google.com https://maps.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  ! Access-Control-Allow-Origin
   Cache-Control: public, max-age=0, must-revalidate
   CDN-Cache-Control: public, max-age=86400
 
