@@ -190,7 +190,7 @@ Sensitive values (phone, email parts) are read from **environment variables** at
 - Email and phone are still assembled client-side in the browser to reduce scraping.
 - External links use `rel="noopener noreferrer"`.
 - No secrets committed; use Cloudflare **Secrets** (encrypted env vars) for production.
-- **Headers:** `public/_headers` sets security headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy) and cache rules for Cloudflare Pages.
+- **Headers:** `public/_headers` sets security headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, a one-year HSTS, and a Content-Security-Policy shipped as `Content-Security-Policy-Report-Only` until it has run clean), removes the `Access-Control-Allow-Origin: *` Pages adds by default, and sets cache rules for Cloudflare Pages. When adding a third-party embed, script or font, add its origin to the CSP in the same change.
 
 ## SEO
 
